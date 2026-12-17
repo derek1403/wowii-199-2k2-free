@@ -1,0 +1,11 @@
+name = "w199"
+version = "0.1.0"
+defaultTargets = ["W199"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "W199"

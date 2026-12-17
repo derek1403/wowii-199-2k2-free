@@ -1,0 +1,1371 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,array}
+\usepackage[margin=1.08in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{fact}[theorem]{Computational Fact}
+\newtheorem*{exchange}{Exchange lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{algorithm}[theorem]{Algorithm}
+\numberwithin{equation}{section}
+\newcommand{\DC}{\mathcal D_c}
+\newcommand{\tr}{\operatorname{tree}}
+\newcommand{\sd}{\mathbin{\triangle}}
+\newcommand{\cc}{\mathcal C}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{Induced trees and Hamiltonian paths\\in $2K_2$-free graphs}
+\author{Pin-Chen Ye\\National Taiwan University}
+\hypersetup{pdfauthor={Pin-Chen Ye}}
+\date{}
+\hypersetup{pdftitle={Induced trees and Hamiltonian paths in 2K2-free graphs}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove that a connected $2K_2$-free graph $G$ has a Hamiltonian
+path if every induced tree has at most $\kappa(G)+2$ vertices.
+The proof separates the construction of a path cover from the problem
+of joining its paths. For a maximum independent set $I$, suppose that
+nonadjacent vertices outside $I$ have nested neighbourhoods in $I$.
+We show that any spanning path cover with all ends outside $I$ can be
+joined into a Hamiltonian path with the same endpoint constraint.
+To obtain the cover we prove a split graph theorem with prescribed
+endpoint class under a strict Hall condition. A separate argument
+handles the cases in which the endpoint constraint is impossible.
+The proof of the main theorem has been formalized in Lean 4, including the finite
+verification of the parameter inequalities.
+\end{abstract}
+\noindent\textbf{Keywords.} Hamiltonian path, induced tree, $2K_2$-free graph,
+split graph, linear forest.
+
+\section{Introduction and main results}\label{sec:1}
+All graphs are finite, simple and undirected. A graph is traceable if
+it has a Hamiltonian path. Write $\tr(G)$ for the maximum number of
+vertices in an induced tree of $G$ and $\kappa(G)$ for vertex
+connectivity, with $\kappa(K_n)=n-1$. Conjecture 199 of
+\emph{Written on the Wall II} \cite{WOW} asks whether
+$\tr(G)\le\kappa(G)+2$ implies traceability for every connected graph.
+We establish the following case. Here $2K_2$ denotes two disjoint
+edges, and exclusion is as an induced subgraph.
+
+\begin{theorem}\label{thm:induced}
+Every connected $2K_2$-free graph $G$ with
+$\tr(G)\le\kappa(G)+2$ is traceable.
+\end{theorem}
+
+Split graphs are $2K_2$-free because two disjoint
+edges each meet the clique, which supplies a cross edge.
+Torcivia \cite{T} treated split graphs of connectivity at most eleven.
+The split graph proof in \cite{Y} uses rotations of alternating
+linear forests. We develop an endpoint version of that argument.
+The distinction matters even for a path in a clique completion.
+Deleting its added edges gives paths in the original graph, but an
+end in the independent set may prevent us from joining them.
+
+Fix a maximum independent set $I$ and put $K=V(G)\setminus I$.
+For $z\in K$ call $N(z)\cap I$ its row. If two nonadjacent
+vertices of $K$ have incomparable rows, one point from each
+difference witnesses an induced $2K_2$. We use this local nesting
+property in place of the forbidden subgraph condition.
+The numerical hypotheses of the next theorem are stated in
+Definition~\ref{def:rows}.
+\begin{theorem}\label{thm:dc}
+For every integer $c\ge1$, every graph in $\DC$ is traceable.
+\end{theorem}
+
+Section~\ref{sec:3} studies how to join paths and uses no numerical
+bounds. Sections~\ref{sec:4}--\ref{sec:6} construct a cover using
+only the incidences between $K$ and $I$. The two arguments come
+together when $|K|>|I|$. At equality or below, every Hamiltonian
+path must have at least one end in $I$. Section~\ref{sec:7} deals
+with these cases directly. Small parameters and the finite check
+are treated in the appendices.
+
+\section{Rows, covers and closure}\label{sec:2}
+\begin{definition}\label{def:rows}
+For a nonempty graph with $V(G)=K\dot\cup I$ and $I$ independent,
+put $k=|K|$, $m=|I|$, $s=k-m$ and $R_z=N_G(z)\cap I$ for $z\in K$.
+We call the vertices of $I$ points and also refer to $z$ as a row
+when the indexing vertex is intended. Write $N(S)=\bigcup_{y\in S}N_G(y)$
+for $S\subseteq I$ and $d(y)=|N_G(y)|$ for a point.
+For a positive integer $c$ the numerical conditions are
+\begin{equation}\label{eq:numerical}
+ d(y)\ge c,\qquad |R_z|\le c+1,\qquad |R_z\sd R_{z'}|\le c
+ \quad(y\in I,\ z,z'\in K).
+\end{equation}
+The class $\DC$ consists of graphs admitting a partition as above
+satisfying \eqref{eq:numerical} and the following two conditions.
+\begin{description}
+\item[(H)] For every independent $J\subseteq K$,
+$|J|\le|\bigcup_{z\in J}R_z|$.
+\item[(N)] If distinct $z,z'\in K$ are nonadjacent, then
+$R_z\subseteq R_{z'}$ or $R_{z'}\subseteq R_z$.
+\end{description}
+We say that a vertex sees a point when they are adjacent.
+\end{definition}
+
+In particular (H) makes every row nonempty. Our strict Hall
+condition is
+\[
+  \tag{SH} |N(S)|\ge |S|+1\qquad(\varnothing\ne S\subseteq I).
+\]
+We specify explicitly when we restrict this condition to proper
+$S$ or to $S$ with proper neighbourhood. These restrictions differ.
+
+\begin{lemma}\label{lem:reduction}
+Condition (H) is equivalent to $I$ being a maximum independent set.
+A graph satisfying the hypotheses of Theorem~\ref{thm:induced} of order at least two lies in
+$\DC$ with $c=\kappa(G)$ for any choice of maximum $I$.
+\end{lemma}
+\begin{proof}
+Replacing the row union of an independent $J$ by $J$ proves necessity.
+Conversely any independent set meeting $K$ in $J$ can use only points
+outside that union, so (H) bounds its order by $m$.
+Now $c\ge1$ and minimum degree is at least $c$. A row and its points
+induce a star. Two adjacent rows together with the points of their
+symmetric difference induce a tree with two adjacent centres.
+The tree bound gives the two row estimates in these cases.
+For nonadjacent rows the induced $2K_2$ argument in the introduction
+gives (N), so their distance is at most $(c+1)-1=c$.
+\end{proof}
+
+Write $B_G$ for the bipartite incidence graph and $G^+$ for the
+graph obtained by making $K$ a clique. A path is $K$-ended if both
+ends lie in $K$. An alternating path uses only incidences. A cover
+is a vertex-disjoint family of paths spanning the specified vertex
+set. Singletons are paths.
+
+\begin{lemma}[Incidence closure]\label{lem:closure}
+Let $iu$ be a missing incidence, $i\in I$, $u\in K$. If adding it
+creates a spanning alternating path where none existed, then
+$d(i)+|R_u|\le m$. When $m=k+1$ the bound is $m-1$.
+The bound $m$ also holds if $K$ is a clique and the new object
+is a $K$-ended Hamiltonian path. For a balanced bipartite graph
+of part size $\ell\ge2$, a missing incidence creating a Hamiltonian
+cycle has degree sum at most $\ell$.
+\end{lemma}
+\begin{proof}
+Orient the new alternating path through $u,i$ in that order.
+For every edge $y,z$ directed from a point to a row, at most one of
+$uy,iz$ is present. Otherwise cutting that edge and $ui$ and
+reversing the intervening segment gives an old spanning path.
+This also holds for touching edges since $ui$ is missing.
+Those directed edges form a matching. A first row adjacent to $i$
+or a last point adjacent to $u$ would directly join the two pieces
+after deleting $ui$. Thus all neighbours counted in the sum are
+matched. The matching has size at most $m$, and at most $m-1$ if
+both path ends are points, as they must be for $m=k+1$.
+
+For the clique case orient the new path through $u,i$, and cut
+there. Put the suffix before the prefix, joining the original
+ends by a clique edge. This gives an old spanning path
+$w_1=i,\ldots,w_{k+m}=u$. For each consecutive pair $w_j,w_{j+1}$,
+the two adjacencies $iw_{j+1}$ and $uw_j$ cannot both hold:
+they would close a spanning cycle by reversal. Such a cycle has
+a clique edge since $k>m$, and breaking it gives the required path.
+Summing the two indicators over $j$, gives
+$d(i)+|R_u|+k-1\le k+m-1$.
+
+Finally, deleting a new cycle edge in the balanced case gives an
+old path from $i$ to $u$. On the $\ell$ directed point-to-row
+edges of this path the same two indicators cannot both be one,
+or reversal closes the cycle. They count all neighbours.
+\end{proof}
+
+A closure below is obtained by repeatedly adding incidences above
+the relevant bound until none remain. The required path or cycle
+exists in the closure exactly when it existed originally. We use
+original row sizes and distances whenever invoking \eqref{eq:numerical}.
+
+\begin{lemma}\label{lem:completion}
+A $K$-ended cover with $b$ paths and $f$ edges internal to $K$ has
+$b+f=s$. A $K$-ended Hamiltonian path in $G^+$ exists exactly when
+$B_G$ admits a nonempty alternating $K$-ended cover.
+\end{lemma}
+\begin{proof}
+Deleting the $f$ edges leaves $b+f$ alternating paths, each with
+one more row than point. Conversely the clique joins the alternating
+paths in any order.
+\end{proof}
+
+\begin{lemma}\label{lem:distance}
+Under \eqref{eq:numerical},
+\begin{equation}\label{eq:distance}
+ \sum_y d(y)\le(c+1)k,\qquad
+ \sum_y d(y)(k-d(y))=\sum_{\{z,z'\}\subseteq K}|R_z\sd R_{z'}|
+ \le c\binom{k}{2}.
+\end{equation}
+Consequently $m\le c+1+(k-1)/2$ when $k>0$.
+\end{lemma}
+\begin{proof}
+Count incidences and then unordered row pairs separated by a point.
+Sum $ck\le cd(y)+d(y)(k-d(y))$, which follows from
+$(d(y)-c)(k-d(y))\ge0$, and divide by $ck$.
+\end{proof}
+
+
+\section{Joining paths without a clique}\label{sec:3}
+
+\begin{theorem}\label{thm:join}
+Let $K,I$ be disjoint finite vertex sets with $I$ independent.
+Assume (H) and (N) on these sets. If $G[K\cup I]$ admits a
+nonempty $K$-ended cover, it has a $K$-ended Hamiltonian path.
+\end{theorem}
+
+We keep $I$ fixed throughout the induction. Although removing a
+point can destroy (H), we may set points aside for later use if
+we continue to compute rows in the original $I$. This distinction
+is the reason for the following definition.
+
+\begin{definition}\label{def:regular}
+Reserve $X\subseteq I$, write $\tau=|X|$, and consider $K$-ended
+covers of $G[K\cup(I\setminus X)]$, called covers off $X$.
+Each path has two end slots, including a singleton whose slots
+are at the same vertex. An end $z$ is \emph{small} if $R_z\subseteq X$
+and \emph{full} if $X\subseteq R_z$. Equality gives both properties.
+A family is \emph{regular} if every end is small or full and small
+ends of different paths are nonadjacent. A \emph{clean} path in
+such a family has no small end. An exceptional path is presented
+with its full end first and its unrestricted end last.
+\end{definition}
+
+\begin{lemma}\label{lem:finish}
+A cover off $X$ with $\tau+1$ paths suffices for the conclusion of
+Theorem~\ref{thm:join} if it is regular or consists of a regular
+family followed by one exceptional path. A regular cover with
+$\tau+2$ paths has at least two clean paths.
+\end{lemma}
+\begin{proof}
+Order the regular paths by increasing
+$\mu(P)=\min\{|R_z\cap X|:z\text{ an end of }P\}$.
+Orient them arbitrarily. If an exceptional path is used, reverse
+it beforehand if necessary so its full end faces its predecessor.
+For $1\le i\le\tau$ the $i$th minimum is at least $i$.
+Otherwise choose a minimizing end on each of the first $i$ paths.
+All are small and independent. By (N) their union is the largest
+of their rows, of size below $i$, contrary to (H).
+At gap $i$ the facing ends therefore have at least $i$ common
+points of $X$: if both restricted rows are proper, nesting follows
+from regularity and (N). Use a fresh common point at each gap in
+order. For the last assertion select one small end per nonclean
+path. By (H) these represent at most $\tau$ paths.
+\end{proof}
+
+\begin{lemma}\label{lem:init}
+In a strong induction on $\Phi(K,\cc)=|K|+|\cc|$ for
+Theorem~\ref{thm:join}, failure implies the existence of a regular
+two-path cover off $\varnothing$.
+\end{lemma}
+\begin{proof}
+A single path suffices. Choose ends $z,w$ on different paths.
+If adjacent, join them and apply induction with one fewer path.
+Otherwise assume $R_z\subseteq R_w$ by (N). Delete $z$, dropping
+a singleton path altogether if necessary. If its path neighbour
+is a row, keep the shortened path. If the neighbour is a point,
+join it to $w$ by nesting. The cover stays nonempty and its size
+does not increase. Both (H) and (N) persist on $K\setminus\{z\}$.
+Induction gives a single path there. Restore $z$ as a singleton.
+Since (H) forbids empty rows this two-path cover is regular.
+\end{proof}
+
+Suppose henceforth that the desired path does not exist. In a
+regular cover off $X$ with $\tau+2$ paths, ends on different paths
+are nonadjacent: joining them would give Lemma~\ref{lem:finish}.
+Choose an end of minimum row size among clean paths. Write $P_0$
+for its path, $S_0$ for its row and $S_1$ for the opposite row. Put
+\[
+ U=\begin{cases}S_0& S_0\subseteq S_1,\\
+ S_0\cup S_1&\text{otherwise},\end{cases}
+ \qquad Y=U\setminus X.
+\]
+The second case means incomparability by minimality. Every end
+on another clean path contains $S_0$ and, in the incomparable
+case, cannot be contained in $S_1$, so contains $U$.
+Fix one such path $P_1$. Each point in the nonempty set $Y$
+sees both slots of $P_1$ and at least one slot of $P_0$.
+
+\begin{lemma}[Separation after cutting]\label{lem:separate}
+After deleting $Y$ from the paths, ends on distinct pieces are
+nonadjacent.
+\end{lemma}
+\begin{proof}
+We work on the old paths off $X$, using the cut pieces to specify
+the proposed join. First, if an old path containing a point of $Y$
+has adjacent small ends, close it by their edge. Open the cycle
+at an incidence of that point and attach the freed point to $P_1$.
+The resulting path has one arbitrary row end and one full end.
+Orient it with the full end first and apply Lemma~\ref{lem:finish}.
+Thus small ends on any old path that can be split are nonadjacent.
+Consequently any rearrangement by cuts at $Y$ and joins that
+exposes only old end slots leaves a regular family.
+
+Suppose ends $a,b$ of distinct pieces are adjacent. At either vertex
+use an old end slot if possible. Otherwise cut one old path incidence
+there to a point of $Y$, which exists by exposure. Write $\lambda$
+for the number of cuts, at most two. Add $ab$. The cuts leave
+$\lambda$ point slots to be filled, counting an isolated point twice.
+
+\emph{No cycle.} If $a,b$ were separated by the chosen cuts, the
+new edge creates no cycle. Each point slot initially has at least
+$3-(2-\lambda)=\lambda+1$ neighbouring old row slots available.
+Attach each in turn to an available such slot in another component.
+At most $\lambda-1$ slots have previously been consumed by these
+attachments and at most one row slot belongs to the component of
+the current point end. Thus we can always proceed. We have made
+$\lambda$ cuts and $\lambda+1$ joins. All exposed ends are old,
+so Lemma~\ref{lem:finish} applies.
+
+\emph{A cycle.} Otherwise $a,b$ are on the same old path $C$ and
+the segment between them was not cut. It contains a point $y_0$
+of $Y$ because deleting all of $Y$ separates them. The new edge
+closes this segment into a cycle. Open it at an incidence of $y_0$
+to obtain a path $Z$ from an arbitrary row to $y_0$.
+Outside $Z$ there are exactly $\lambda$ tails of $C$, each with a
+point end in $Y$ and an old outer row end. We give the joins explicitly.
+
+\begin{enumerate}
+\item If $C=P_0$ and there is no tail, join $Z$ to $P_1$.
+With one tail, join $Z$ to $P_1$ and the other end of $P_1$
+to the point of the tail. With two tails, some outer end of $C$
+sees $y_0$. Attach $Z$ there, then link the point ends of the two
+tails through $P_1$. The end opposite the arbitrary end is full.
+\item If $C=P_1$, its two outer ends see all of $Y$. Starting at
+$Z$, traverse the tails in any order, entering each at its outer
+row and leaving at its point. Attach the last point, or $y_0$
+when there are no tails, to a suitable end of $P_0$.
+The opposite end of $P_0$ is full.
+\item If $C$ is neither $P_0$ nor $P_1$, join $Z$ at $y_0$ to
+a suitable end of $P_0$. Attach the tails by their point ends to
+distinct slots of $P_1$. The opposite end of $P_0$ is full and
+the path containing $P_1$ has only old exposed ends.
+\end{enumerate}
+
+In the first two cases two paths become one. In the third three
+become two. In each case put the path with the arbitrary end last,
+with its full end first. All other paths are regular, contradicting
+Lemma~\ref{lem:finish}.
+\end{proof}
+
+Every point removed is internal with two row neighbours, since $I$
+is independent. Thus deleting $Y$ leaves $|U|+2$ paths. If the two
+rows $S_0,S_1$ are incomparable, their vertices are adjacent by (N)
+and stay together by Lemma~\ref{lem:separate}. Both are now small.
+Every end on another piece is comparable to both rows and therefore
+lies inside their intersection or contains their union. This gives
+regularity. If $U=S_0$, every end outside the piece of the chosen
+vertex is comparable with $U$. Its opposite end is the only possible
+exception.
+
+\begin{lemma}[Second enlargement]\label{lem:recover}
+If regularity fails after the first enlargement, a second strict
+enlargement restores it, with two more paths than reserved points.
+\end{lemma}
+\begin{proof}
+Rename $U$ as $X$ and let $W$ be the exceptional piece, with ends
+$v,z$ where $R_v=X$ and $R_z$ is incomparable with $X$. Thus $vz$
+is an edge. Write $Y=R_z\setminus X$. Count $W$ among the nonclean
+paths using $v$. Since all ends across distinct paths are nonadjacent,
+(H) again gives two other clean paths $P_1,P_2$. Each clean end
+contains $X$ and is comparable to $R_z$, so contains $R_z$.
+
+If $W$ contains a point of $Y$, close it by $vz$, open at that point
+and attach the point to $P_1$. The remaining end of $P_1$ is full,
+so Lemma~\ref{lem:finish} applies. Hence $W$ stays intact. If any
+other path containing a point of $Y$ has adjacent small ends, close
+and open it there and attach its point to $z$. This time $v$ is
+the full end. These operations again exclude separation of adjacent
+old small ends.
+
+We prove separation after deleting $Y$. Suppose an edge joins ends
+of different new pieces. If it meets $W$, its other endpoint $a$
+was newly exposed. Cut one incidence $ay$ with $y\in Y$. For the
+edge $av$ join the $a$-side to $v$ and $z$ to $y$. For $az$ join
+the $a$-side to $z$ and attach $y$ to a clean path distinct from
+the old path of $a$. In either case $z$ ceases to be exposed.
+
+If the edge avoids $W$, make the cuts of Lemma~\ref{lem:separate}.
+In the acyclic case use only old slots of $P_1,P_2$ for reattachment.
+There are initially four per demand before charging the new edge,
+so the greedy count applies with $W$ set aside. Put $W$ last with
+$v$ first. In the cycle case open as before and attach the point
+end of $Z$ to $z$. Attach the at most two tails to distinct slots
+of a clean path different from the path that produced the cycle.
+Now $v$ is opposite the arbitrary end. Each construction decreases
+the count by one and satisfies Lemma~\ref{lem:finish}.
+
+Thus separation holds. Both ends of $W$ are small for $X\cup R_z$.
+Every other end is comparable to both rows and hence lies inside
+their intersection or contains their union. Cutting the points of
+$Y$ increases the path count by $|Y|$, as required.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:join}]
+Use the induction of Lemma~\ref{lem:init}. Under failure we obtain
+a regular cover with two more paths than reserved points. Choose
+such a cover with largest reserve. Lemmas~\ref{lem:separate}
+and~\ref{lem:recover} enlarge it strictly, a contradiction.
+\end{proof}
+
+\begin{corollary}\label{cor:endpoint}
+Under (H) and (N), $G$ admits a $K$-ended Hamiltonian path if and
+only if $G^+$ does. The equivalence also holds for adding any one
+missing edge inside $K$.
+\end{corollary}
+\begin{proof}
+Delete the internal edges from the path in the larger graph and
+apply Theorem~\ref{thm:join}. The converse is immediate.
+\end{proof}
+
+
+\section{Split graphs with prescribed endpoint class}\label{sec:4}
+\begin{theorem}\label{thm:split}
+Let $c\ge3$ and let $K$ be a nonempty clique. If $I$ is independent
+and \eqref{eq:numerical} and (SH) hold, then $G$ has a $K$-ended
+Hamiltonian path.
+\end{theorem}
+The hypotheses allow empty rows. This is important when a point
+is deleted. The proof occupies this section and the next two.
+
+In the split closure of Lemma~\ref{lem:closure} call the full rows
+\emph{hubs}, write $\eta$ for their number and call all other rows
+ordinary. Each ordinary row misses a point of degree at least $c$,
+so has size at most $m-c$. For $m\le c+2$ this size is at most two.
+Write $o_y$ for the number of ordinary neighbours of $y$. Give $y$
+weight $\omega_y=4,2,1,0$ according as $o_y=0,1,2,\ge3$, respectively.
+
+\begin{lemma}\label{lem:hubs}
+If ordinary rows have size at most two, the points can be covered
+by disjoint alternating segments using only ordinary rows, with
+$a_2$ segments having two point ends and $a_1$ having one, such that
+\[
+ 4a_2+2a_1\le\sum_y\omega_y .
+\]
+A singleton point has two point ends. Segments with no point ends
+are allowed.
+\end{lemma}
+\begin{proof}
+Maintain that every used row has all its neighbours among the
+covered points. Among unused vertices choose a longest alternating
+path with both ends points, allowing a singleton. At each end call
+an ordinary neighbour outside this path a candidate. It is unused
+by the invariant. It has no other uncovered neighbour outside
+the path, since otherwise we could extend the path by two vertices.
+Every row inside the path already has two neighbours there.
+Consequently we can extend at the ends by as many distinct
+candidates as possible, preserving the invariant.
+
+With two extensions no weight is required. With none, each distinct
+end has at most one ordinary neighbour, namely its path neighbour,
+so the two ends pay at least four together. A singleton then has
+no ordinary neighbour and pays four. With one extension a singleton
+has just one neighbour. For distinct ends either one has no candidate
+and pays two or both have just the same single candidate, so each
+pays at least one. This pays the required two. Continue until every
+point has been covered. No point is charged twice.
+\end{proof}
+
+\begin{exchange}
+Suppose (SH) holds, ordinary rows have size at most two, and a
+family as above has $a_1=0<a_2$. Either $\eta\ge a_2+1$ or we
+can decrease $a_2$ by one and obtain one or two one-point-ended
+segments.
+\end{exchange}
+\begin{proof}
+Let $S$ consist of all points on the $a_2$ segments. Together
+they use $|S|-a_2$ rows. If these and the hubs contain $N(S)$,
+(SH) gives the first conclusion. Otherwise choose $y\in S$ seeing
+an ordinary row $u$ outside those segments. The row is unused
+or is an end of a segment with two row ends: an internal row
+would already see two other points. In the unused case take $u$
+alone. Orient this row-ended segment to finish at $u$.
+Split the segment containing $y$ immediately before $y$, starting
+from either end. Attach the part beginning at $y$ to $u$. It now
+has one point end, as does the preceding part if nonempty.
+\end{proof}
+
+\begin{proposition}\label{prop:base}
+Theorem~\ref{thm:split} holds for $m\le c+2$.
+\end{proposition}
+\begin{proof}
+The empty point set is immediate. We show that $\Omega=\sum_y\omega_y
+\le4\eta+1$. Let $z$ count points with $o_y=0$ and $l$ those with
+$o_y\le1$. We have $o_y\ge c-\eta$. If $o_y=c-\eta$, the original
+degree bound forces $y$ to see every hub already in the original
+graph. For $\eta>0$ there are thus at most $c+1$ such points.
+
+If $\eta\ge m$ or $\eta\le c-3$ the bound is immediate. For
+$\eta=c-2$ use $\Omega\le m\le c+2\le4\eta+1$.
+For $\eta=c-1$ we have $z=0$, so
+$\Omega\le m+l\le(c+2)+(c+1)\le4\eta+1$.
+Otherwise $c\le\eta<m$. By (SH) applied to the points without
+ordinary neighbours, $z\le\eta-1$. Hence
+\[
+ \Omega\le m+l+2z\le 2m+2\eta-2\le4\eta+2 .
+\]
+Failure requires equality throughout, so $m=c+2$, $\eta=c$,
+$z=c-1$, and the other three points each have one ordinary
+neighbour. By (SH) on $I$ these three rows are distinct singletons
+in the closure.
+
+Every original hub row contains the $c-1$ points without ordinary
+neighbours. Fix a hub $u$. Its original row misses a point $y$ since
+$m=c+2$. In the original graph $y$ has at most $c-1$ hub neighbours,
+so its degree forces the incidence with its unique ordinary neighbour
+$r$ to be original. Thus $R_r=\{y\}$ already before closure and
+$|R_u|+1=|R_u\sd R_r|\le c$. Every original hub row therefore
+consists exactly of the common $c-1$ points. This leaves each
+of the other three with degree at most one, a contradiction.
+
+By Lemma~\ref{lem:hubs}, $4a_2+2a_1\le4\eta+1$. With $a_1>0$
+we need $a_2+\lceil a_1/2\rceil\le\eta$ hubs. Pair the single
+point ends, leaving at most one unpaired. Insert all two-point-ended
+segments between the first pair, joining consecutive point ends
+through fresh hubs. If there is only one single end, place these
+segments after it. Terminate any unpaired chain with a hub.
+If $a_1=0<a_2$, chaining the $a_2$ segments with hubs also at
+both ends costs $a_2+1$. When this exceeds $\eta$, the exchange
+lemma reduces the cost to $a_2\le\eta$. If both counts vanish no
+hub is needed. Add unused rows as singletons and concatenate in
+the clique. Closure gives the desired path in the original graph.
+\end{proof}
+
+\begin{lemma}\label{lem:lower}
+Any counterexample with $m\ge c+3$ satisfies $a=k-2c\ge-s$.
+A minimum-order counterexample for fixed $c$ has $m\ge c+3$ and
+admits a $K$-ended spanning path after deletion of any point.
+\end{lemma}
+\begin{proof}
+The second assertion follows from Proposition~\ref{prop:base}
+and inheritance of the hypotheses. For the first, suppose
+$\delta=2c-k\ge s+1$. By (SH), $s\ge1$. A complete incidence
+graph would give a path by alternation and appending spare rows.
+In the incomplete split closure take a nonuniversal point of least
+degree $\rho$ and put $M=m-\rho$. Every nonuniversal row has size
+at most $M$. If $M\le0$, all nonempty rows are universal, so
+(SH) on $I$ gives at least $m+1$ hubs, sufficient for a path.
+Thus $1\le M\le m-c$.
+
+If $M=1$, all ordinary rows have size at most one. For
+$\eta\le m-3$ each point has two private rows, giving disjoint
+three-vertex paths. For $\eta=m-2$ give each point a private row
+and pair the resulting point ends using $\lceil m/2\rceil\le\eta$
+hubs. For $\eta=m-1$, (SH) on $I$ supplies an ordinary incidence
+at some $y$. On $I\setminus\{y\}$ it gives a second ordinary
+incidence, necessarily at another row. Start and end with these
+two incidences and separate all $m$ points by the $m-1$ hubs.
+These cases exhaust $\eta\le\rho$. Append or join all unused rows
+in the clique.
+
+Suppose $M\ge2$. The $s+M$ rows missing the chosen point have
+size at most $M$. The slack in the original incidence count is
+\[
+ f(M)=\rho(c+1)+(s+M)M-cm=m+M(s-c-1+M).
+\]
+It is at least two. Indeed, if all those rows originally have
+size below $M$ we save at least $s+M$. Otherwise a row attaining
+$M$ also has closure size $M$. Its $\rho$ missing points have
+closure degree exactly $\rho$. If all $\rho$ neighbours of the
+chosen point were hubs, these missing points would have only
+those neighbours, violating (SH). Thus one of the $\rho$ rows
+also has size at most $M$, saving $c+1-M\ge1+\delta+s$.
+But
+\[
+ f(M)-f(2)=-(M-2)(m-c-M+\delta-1)\le0,\qquad
+ f(2)=s+2-\delta\le1 .
+\]
+This contradiction uses no minimality assumption.
+\end{proof}
+
+
+\section{Rotations and cross distances}\label{sec:5}
+
+Fix a minimum-order counterexample to Theorem~\ref{thm:split} for
+a fixed $c\ge3$. Choose a point $x$ of maximum degree. We adapt
+the two extremal choices of \cite{Y} to paths whose ends are rows.
+An allowed forest covers $G-x$ by alternating $K$-ended paths
+called blocks. Lemmas~\ref{lem:completion} and~\ref{lem:lower}
+give such a forest with $s+1$ blocks. Ends are rows of forest
+degree at most one.
+
+\begin{lemma}\label{lem:orbit}
+In any allowed forest the ends seeing $x$ occur on at most one
+block. If possible, protect a shortest block $P$ with such an end
+over all allowed forests and set $h=1$. Otherwise protect nothing
+and set $h=0$. In one orbit under rotations outside $P$, write
+$A$ for the union of attainable outside ends and put
+\[
+ B=K\setminus A,\quad Q=\{y\in I:N(y)\subseteq B\},\qquad
+ (e,p,q)=(|A|,|B|,|Q|).
+\]
+Then $x\in Q$, $1\le q<p$, and $c\le d(y)\le d(x)\le p$ for all
+points. All points of $P$ belong to $Q$. Forest incidences at $B$
+are fixed throughout the orbit.
+\end{lemma}
+\begin{proof}
+If two blocks have ends seeing $x$, join them through $x$ and
+concatenate the rest in the clique. This proves the first assertion.
+A rotation replaces a forest edge $yu$ by an unused incidence
+$yz$ to an end $z$. In the same block take $u$ toward $z$,
+and in different blocks either forest neighbour of $y$ may be
+used. Cutting first puts $y,z$ in different components. The result
+is again an allowed forest and $u$ is exposed. For the orbit we
+use only rotations on unprotected blocks, starting with any forest
+retaining $P$ if protected. Both rows changed are attainable outside
+ends, proving the assertion about $B$.
+
+At least one outside block remains, and no outside end sees $x$.
+Thus $x\in Q$, and (SH) gives $q<p$. The degree bounds follow
+by choice of $x$. If a point on $P$ saw an attainable outside
+end, rotate that point to this end, cutting toward the distinguished
+end of $P$ seeing $x$. The retained prefix would be a shorter
+block with that end. Here we may leave the orbit, since minimality of $P$ holds over
+all allowed forests.
+\end{proof}
+
+\begin{lemma}\label{lem:caps}
+Each point outside $Q$ has one or two forest neighbours in $A$.
+Call these points caps and doubles, respectively. With $2n$ caps,
+$t$ doubles and $r$ outside blocks,
+\begin{equation}\label{eq:blocks}
+ r=s+1-h,\quad n=p-q+1-h,\quad m=q+2n+t,\quad e=n+t+r.
+\end{equation}
+Every cap sees at most one outside end in any member of the orbit.
+Some member has all outside blocks nontrivial.
+\end{lemma}
+\begin{proof}
+For a point outside $Q$, expose an adjacent outside end. If their
+edge is unused, rotate onto it. The number of forest neighbours in
+$A$ is invariant since all incidences at $B$ are fixed, so it is
+positive throughout. The degree sum at $B$ is $2p-2h$: only the
+protected block contributes a deficit, two even for a singleton.
+The $q-1$ points of $Q$ other than $x$ contribute $2(q-1)$,
+leaving one contribution per cap. This proves the formula for $n$.
+The other identities follow by counting points and using $e=k-p$.
+
+A cap has one forest neighbour in $B$ and one in $A$. An adjacent
+outside end in another block or toward the $B$ neighbour would
+allow a rotation cutting at that neighbour, exposing a row of $B$.
+Only the one end toward the $A$ neighbour is possible.
+
+Maximize the number of nontrivial outside blocks. If a singleton
+$z$ remains, every point seeing it is outside $P$ and differs
+from $x$. Both forest neighbours of each such point must be ends,
+since rotating onto $z$ and cutting at an internal neighbour would
+increase the count. Thus each such point occupies a one-point
+block. Either of its two rows can be exchanged with $z$ without
+changing the count.
+
+Allow only these exchanges from the chosen maximizer. Let $U$ be
+all rows attainable as outside singletons and let $Y$ be their
+row union. We claim that $U\cup Y$ is a union of whole starting
+blocks. In the singleton and one-point positions, every changed
+entry has both original and current values in $U$, by induction
+on exchanges. The point in each one-point position stays fixed.
+For any $y\in Y$, reach a state with an adjacent singleton. Both
+ends at $y$ can be exchanged with it, so both were in $U$ even
+initially. Conversely, an initially nonsingleton row first becomes
+a singleton by leaving the position of some point in $Y$.
+This proves the claim, also when $Y$ is empty.
+
+Delete this union. No remaining point loses a neighbour, so (SH)
+and the numerical bounds persist. The remainder contains $x$
+and its neighbours. Minimality gives a $K$-ended path there.
+Append the removed blocks by clique edges, a contradiction.
+\end{proof}
+
+Use the following parameters for the rest of the split proof:
+\[
+\begin{aligned}
+ a&=k-2c,& v&=p-q,& u&=t+2(1-h),& j&=p-c,\\
+ D&=k-2s,& g&=m-p=e-s=v+u,& L&=\max(0,c-e).
+\end{aligned}
+\]
+In particular $m-q=2v+u=2g-u$. Lemma~\ref{lem:caps} gives
+$e\ge2r\ge2s$, so $d(y)\le p\le D\le m$.
+
+\begin{lemma}\label{lem:capacity}
+We have $a\le2s$ and
+\begin{equation}\label{eq:caps}
+ c(m-t)\le(c+1)(k-2r)+2n,\qquad
+ \sum_y d(y)\le(c+1)(k-2r)+2n+2rt .
+\end{equation}
+In particular
+\[
+ (c+1)D\ge cp+(c-2)v,\qquad
+ (c-1)(s-u)\le4c-1,\qquad cpg\le pk+2cev.
+\]
+Writing $E=\sum_{y\notin Q}(d(y)-c)$, we have
+\begin{equation}\label{eq:excess}
+ 0\le E\le F=\min\{p-cg+e(2v+u),\
+ (c+1)D+2v+2su-cm,\ (2v+u)j\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The total degree excess over $c$ is at most $W=k+cs$.
+For $c\le d\le m$,
+$d(k-d)=c(k-c)+(d-c)(k-c-d)\ge c(k-c)-\max(0,c-s)(d-c)$.
+Summing and applying Lemma~\ref{lem:distance} gives
+\[
+ 0\ge 2mc(k-c)-2\max(0,c-s)W-ck(k-1)
+ =ck(a-2s-1)+2W\min(c,s).
+\]
+The last term is positive, so $a\le2s$.
+
+Choose the member with $2r$ distinct outside ends. These see
+nothing in $Q$, at most $2n$ cap incidences together and at most
+$2rt$ incidences to doubles. This proves \eqref{eq:caps}.
+Substitution of \eqref{eq:blocks} into the first bound gives
+$(c+1)D\ge cp+(c-2)v+4c(1-h)$.
+Also $c(s-t)\le k-2r+2n\le4c+s-q-t$ by $a\le2s$.
+Use $u\ge t$ and $q\ge1$.
+
+Comparing an $A$ row to a $B$ row containing $z$ points of $Q$
+bounds its size by $(c-z)+(c+1-z)$, counting the difference and
+intersection separately. Averaging over $B$ gives at most
+$1+2cv/p$ since the points of $Q$ supply at least $cq$ incidences.
+Thus $cm\le(c+1)p+e(1+2cv/p)$, as claimed.
+
+For the first bound on $E$, count at most $c+1$ per $B$ row
+and $m-q$ per $A$ row and subtract $cm$. The second follows
+from the total in \eqref{eq:caps}. For $h=1$ it is exact as an
+expression for that upper bound minus $cm$. For $h=0$ it exceeds
+it by $2c+4s+4-2u\ge0$ since $u\le m-c\le c+s$.
+The third follows from $d(y)\le p$. Only the finite check
+requires the second bound.
+\end{proof}
+
+\begin{lemma}[Cross distances]\label{lem:cross}
+Suppose $A,B$ partition $K$, $Q=\{y:N(y)\subseteq B\}$,
+$d(y)\le p$ and $m-q=2v+u$, with the notation above. Under
+\eqref{eq:numerical},
+\begin{equation}\label{eq:cross}
+ (2v+u)(4ej-a^2)+4ceu\le4LE .
+\end{equation}
+For $e\le c$ this implies
+\begin{equation}\label{eq:cancel}
+ (c-e)(cg-p)+ceu\le(2g-u)(a^2/4-ea).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put $w=e-p$. A point with degrees $\alpha,\beta$ into $B,A$
+respectively and $d=\alpha+\beta$ contributes to the distance
+sum on $B\times A$ exactly
+\[
+ e\alpha+p\beta-2\alpha\beta
+ =\tfrac12 d(k-d)-\tfrac18 w^2+
+ \tfrac12(\alpha-\beta+w/2)^2.
+\]
+Points of $Q$ contribute at least $ceq$ in total. For the others
+use $d(k-d)\ge c(k-c)-L(d-c)$ since $d\le p$.
+The upper bound $cpe$ on the distance sum gives
+\[
+ 8cev\ge (2v+u)(4c(k-c)-w^2)-4LE .
+\]
+Now $4c(k-c)-w^2=4ce+4ej-a^2$, giving \eqref{eq:cross}.
+The first upper bound of \eqref{eq:excess} uses only row sizes
+and the definition of $Q$. Insert it with $L=c-e$ and
+$j=c-e+a$ and cancel the terms in $e(c-e)(2v+u)$.
+This proves \eqref{eq:cancel} independently of the forest.
+\end{proof}
+
+
+\section{Eliminating the split parameters}\label{sec:6}
+
+\begin{lemma}\label{lem:range}
+We have $g\ge2$ and $k\le c^2$. If $a\ge0$, then
+\[
+ e\ge c,\qquad 4ej\le a^2,\qquad D(k-c)\le k(c-1),
+ \qquad 2s\ge k(a+1)/(c+a).
+\]
+\end{lemma}
+\begin{proof}
+If $g=1$, then $v=1,u=0,h=1,n=1,t=0$ and
+$e=s+1\ge2s$, so $s=1$. Both $A$ rows are outside ends.
+Each of the two caps sees at most
+one of them. Thus for any $B$ row the sum of its two distances
+to $A$ is at least twice its size on $Q$ plus two: on each
+cap coordinate the two $A$ entries differ. Hence every $B$ row
+has at most $c-1$ entries on $Q$. This forces
+$c(p-1)\le(c-1)p$, impossible since $p=m-1\ge c+2$.
+
+For $a\ge0$, $a\le2s\le e$ and $p=2c+a-e\le2c$.
+If $e<c$, \eqref{eq:cancel} gives
+\[
+ (c-e)(cg-p)+ceu+(2g-u)a(e-a/4)\le0.
+\]
+All three terms are nonnegative. Thus $a=0$ and $cg=p$,
+impossible since then $p=2c-e<2c$. Now $L=0$ and
+\eqref{eq:cross} gives $4ej\le a^2$. As $d(y)\le p\le k-c$,
+Lemma~\ref{lem:distance} gives $2m(k-c)\le k(k-1)$.
+This is equivalent to both remaining inequalities.
+Since $D\ge p\ge c$, it implies $k\le c^2$, also immediate
+when $a<0$.
+\end{proof}
+
+\begin{lemma}\label{lem:hadamard}
+The case $j=u=0$ is impossible.
+\end{lemma}
+\begin{proof}
+Here $p=c$, $h=1$, $t=0$, $n=p-q=g$ and $m=c+n$.
+Thus $n\ge3$ by Lemma~\ref{lem:lower}. Every point of $Q$
+sees exactly $B$. In particular $N(x)=B$, and maximality of
+$d(x)$ forces all point degrees to equal $c$.
+
+Fix an end $b$ of $P$. No cap sees $b$. Otherwise rotate the cap
+onto $b$ and cut at its $B$ neighbour. That neighbour and the
+opposite end of $P$ (still $b$ for a singleton) would be ends
+on distinct blocks both seeing $x$. Since $t=0$, we have $R_b=Q$.
+Every other $B$ row sees at most $c+1-q=n+1$ caps. An $A$ row
+sees at most $c-q=n$ by comparison with $b$, as it misses $Q$
+and there are no doubles. Count the $2n$ caps using the improved
+bound on the $2s$ outside ends:
+\[
+ 2cn\le(c-1)(n+1)+n(n-s)+2n,\qquad n(q+s-2)\le q-1.
+\]
+Since $n\ge3$ and $q,s\ge1$, necessarily $q=s=1$.
+Thus $k=2c$ and $m=2c-1$.
+
+The distance sum in \eqref{eq:distance} now attains its upper
+bound, so every two distinct rows are at distance $c$. Comparison
+with $R_b=\{x\}$ gives size $c+1$ on $B\setminus\{b\}$ and $c-1$
+on $A$. For $y\ne x$ put $a_y=|N(y)\cap B|$. Counting pairs inside
+$B$ separated by these points yields
+\[
+ \sum_{y\ne x}a_y(c-a_y)=c\binom c2,\qquad
+ \sum_{y\ne x}(2a_y-c)^2=(2c-2)c^2-4c\binom c2=0.
+\]
+Hence every $a_y=c/2$.
+
+In the split closure a degree sum of $m+1=2c$ suffices.
+First fill the rows of $B\setminus\{b\}$. Every $y\ne x$ gains
+$c-1-c/2>0$ neighbours, thus at least one. Now fill every missing
+incidence between these points and $A$, then the missing incidences
+at $x$ since the $A$ rows have size $m-1$. All rows except $b$
+are universal. Starting with $b,x$, alternate through all remaining
+rows and points, ending in $K$. This contradicts closure.
+\end{proof}
+
+\begin{fact}\label{fact:finite}
+For $3\le c\le31$, the necessary inequalities in
+Appendix~\ref{sec:B} imply $j=u=0$.
+\end{fact}
+\begin{proof}
+Algorithm~\ref{alg:scan} checks all integer tuples in the indicated
+bounds. Its universal implication is also verified by kernel
+reduction in Lean, as detailed in Section~\ref{sec:8}.
+\end{proof}
+
+\begin{proposition}\label{prop:large}
+For $c\ge32$ the necessary conditions above are inconsistent.
+\end{proposition}
+\begin{proof}
+Throughout, $(c-1)(s-u)\le4c-1$ implies $s-u\le4$ by integrality.
+
+\emph{Case $a\ge0$.}
+Lemma~\ref{lem:range} and $e\ge a$ give $j\le a/4$ and
+$e=c+a-j\ge c+3a/4$. The capacity and range bounds imply
+\[
+ (c-2)v\le(c+1)D-c^2
+ \le -1+\frac{c(c^2-1)}{c+a},\qquad
+ v\le\frac{c}{c-2}\frac{c^2}{c+a}.
+\]
+If $a\ge4c$, then $k/e\le3/2$. As $g=e-s\ge e/2$,
+the row comparison $cpg\le pk+2cev$ gives
+\[
+ v\ge p(1/4-k/(2ce))\ge c/4-3/4>c^2/(5(c-2)),
+\]
+a contradiction. Thus $a<4c$.
+
+Since $c+a=e+j$ and $a^2\le4e(c+a)$, we have
+$a^2/e-4j\le a^2/(c+a)$. Use \eqref{eq:cross} with $L=0$ to get
+\[
+ u[4c(c+a)-a^2]\le2va^2 .
+\]
+The bracket is at least $4c^2$, whence
+\[
+ u\le\frac{c}{c-2}\frac{a^2}{2(c+a)}
+ \le\frac{32a}{75},\qquad s\ge\frac{3(a+1)}5 .
+\]
+Indeed $a/(c+a)\le4/5$ and $c/(c-2)\le32/30$, the latter
+sharp at $c=32$. For $s$ use Lemma~\ref{lem:range} with $a\le4c$.
+Combining with $s-u\le4$ gives $13a\le255$, so $a\le19$.
+
+Now $2v+u\le2e$ and \eqref{eq:cross} give $64u\le2cu\le a^2$.
+Also $(2c+a)/(2(c+a))\ge11/14$ for $a\le19$ and $c\ge32$.
+Thus $11(a+1)/14-a^2/64\le4$. The concave left side exceeds
+four at both $5$ and $19$, so $a\le4$. Consequently $64u\le16$
+and $4ej\le16$ force $u=j=0$, contradicting Lemma~\ref{lem:hadamard}.
+
+\emph{Case $a<0$.}
+Put $\delta=-a$. Then $1\le\delta\le s\le e/2$,
+$L=c-e=\delta+j>0$ and $p<2c$. Also
+$c+3\le m=2c-\delta-s$ gives $c\ge2\delta$.
+Use $E\le(2v+u)j$ in \eqref{eq:cross}, and use \eqref{eq:cancel}:
+\[
+\begin{aligned}
+ (2g-u)[4j(e-L)-\delta^2]+4ceu&\le0,\\
+ L(cg-p)+ceu&\le(2g-u)(e\delta+\delta^2/4).
+\end{aligned}
+\]
+
+If $L\le e$, the first inequality gives
+$u\le\delta^2/(2c)\le s/4$. Hence $s\le5$ and $u\le25/64<1$.
+If $j\ge1$, then $4(e-L)\le25$, so $e-L\le6$ and
+$2L\ge c-6\ge26$. Also $4g\ge2e\ge c$, whence $p<2c\le8g$.
+Divide the second inequality by $g$ to get
+$L(c-8)\le10e+13\le10L+73$, impossible as $L\ge13$.
+Again $j=u=0$, contradicting Lemma~\ref{lem:hadamard}.
+
+If $L>e$, then $\delta\le e/2<c/4$. Using
+$cg-p=c(g-2)+e+\delta$ in the second inequality gives
+\[
+ c(g-2)<(9/4)g\delta<(9/16)gc .
+\]
+Thus $g\le4$. Since $\delta\le s\le g$, the same inequality
+gives $c(g-2)<9g$, forcing $g=2$. Now
+$L(e+\delta)\le4e\delta+\delta^2\le4\delta(e+\delta)$,
+so $L\le4\delta\le8$, contrary to $L>c/2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:split}]
+A minimal counterexample supplies the parameters of Sections
+\ref{sec:4} and~\ref{sec:5}. For $3\le c\le31$,
+Computational Fact~\ref{fact:finite} contradicts
+Lemma~\ref{lem:hadamard}. Proposition~\ref{prop:large}
+covers all larger $c$.
+\end{proof}
+
+
+\section{The three surplus cases}\label{sec:7}
+
+We return to $G\in\DC$ and assume $c\ge3$. We first separate
+the equality case of a Hall inequality. This is the only point in
+the reduction before the surplus split where a clique of leftover
+rows is needed.
+
+\begin{lemma}\label{lem:hall}
+If $\varnothing\ne S\subseteq I$ and $A=N(S)\ne K$, then
+$|A|\ge |S|$. Equality implies traceability.
+\end{lemma}
+\begin{proof}
+Comparison with any row outside $A$ gives $|R_z\cap S|\le c$
+for $z\in A$. Hence $c|S|\le\sum_{y\in S}d(y)\le c|A|$.
+In equality the incidence graph between $A$ and $S$ is $c$-regular
+on parts of size $\ell=|S|$. Its $c$ entries per row exhaust the
+distance to every outside row. All rows therefore agree off $S$.
+Since outside rows are nonempty and rows of $A$ have size at
+most $c+1$, positive point degrees imply $I\setminus S=\{y\}$
+for a point seeing all of $K$. All outside rows are $\{y\}$
+and form a clique by (H) on pairs.
+
+Fix a row in $A$. Summing its distances to the other rows in $A$
+gives $c(\ell-c)+(\ell-c)c\le c(\ell-1)$, by counting disagreements
+on its $c$ entries in $S$ and on the other entries. Thus
+$\ell\le2c-1$. Since $2c\ge\ell+1$, the cycle part of
+Lemma~\ref{lem:closure} gives a spanning cycle on $A\cup S$:
+all missing incidences can be added. Break the cycle to end at
+a row and append $y$ followed by the outside clique.
+This uses (H) only for singletons and pairs, and does not use (N).
+\end{proof}
+
+Henceforth assume strict Hall for every nonempty set with proper
+neighbourhood. The need to join paths without a clique is now
+confined to positive surplus.
+
+\begin{proposition}\label{prop:positive}
+Under (SH), a graph in $\DC$ with $c\ge3$ has a $K$-ended
+Hamiltonian path. This applies for $s\ge1$ after the preceding
+equality case.
+\end{proposition}
+\begin{proof}
+Theorem~\ref{thm:split} applies to $G^+$ and
+Corollary~\ref{cor:endpoint} transfers the path conclusion to $G$.
+When $k>m$, any set seeing all of $K$ automatically satisfies (SH).
+\end{proof}
+
+\begin{proposition}\label{prop:negative}
+Under \eqref{eq:numerical}, if $k<m$ then $m=k+1$ and there is
+a spanning alternating path with both ends in $I$.
+\end{proposition}
+\begin{proof}
+Lemma~\ref{lem:distance} gives $k<2c$, since otherwise
+$m\le c+1+(k-1)/2$ implies $m\le k$ by integrality.
+Then $cm\le(c+1)k$ gives $m<k+2$.
+
+Suppose no spanning alternating path exists. In the alternating
+path closure of Lemma~\ref{lem:closure} choose any point missing
+a row, since the complete graph of incidences admits such a path.
+Write its closure degree as $\rho$, and $M=k-\rho$.
+The $M$ rows missing it have size at most $m-1-\rho=M$.
+Consequently $1\le M\le k-c$, already impossible if $k=c$.
+For $c<k<2c$ the original incidence count implies
+\[
+ 0\le M^2+\rho(c+1)-cm=M^2-(c+1)M+k-c .
+\]
+The right side is convex with endpoint values $k-2c$ and
+$(k-c)(k-2c)$ on $[1,k-c]$, both negative.
+\end{proof}
+
+For $k=m$, strict Hall for sets with proper neighbourhood gives
+strict Hall for all nonempty proper point sets. Below we assume
+only this latter condition and \eqref{eq:numerical}, with $c\ge3$.
+The argument takes place in the incidence graph.
+
+\begin{lemma}\label{lem:balanced-orbit}
+Suppose $k=m$ and there is no spanning alternating path.
+Then $c+3\le k\le2c$. In the rotation orbit off a maximum-degree
+point the notation of Section~\ref{sec:5} satisfies
+\[
+ n=p-q+1,\qquad k=q+2n+t,\qquad e=n+t+1\ge3,\qquad 1\le q<p .
+\]
+\end{lemma}
+\begin{proof}
+Choose $x$ of maximum degree. Apply Theorem~\ref{thm:split} to
+the clique completion off $x$, using strict Hall for proper sets.
+The parts now differ by one. Lemma~\ref{lem:completion} implies
+that the path is alternating, so it lies in the original incidence
+graph. Rotate this single path as in Lemma~\ref{lem:orbit}.
+Let $A$ be the attainable ends, $B=K\setminus A$, and define
+$Q,e,p,q$ as there. No end sees $x$, since we could append $x$.
+Thus $x\in Q$ and $d(y)\le d(x)\le p\le k-2$, the last inequality
+following from the two distinct ends of the path.
+
+The function $(c-1)d+d(k-d)$ takes its minimum $c(k-1)$ on
+$[c,k-1]$ at both ends. Lemma~\ref{lem:distance} gives
+\[
+ kc(k-1)\le (c-1)(c+1)k+ck(k-1)/2 ,
+\]
+so $k\le2c$ by integrality. Incidences at $B$ are fixed and
+every point off $Q$ has a path neighbour in $A$ by the same
+rotation as in Lemma~\ref{lem:caps}. The degree sum on $B$ is
+$2p=2(q-1)+2n$, where $2n$ counts caps. Counting the remaining
+$t$ doubles gives the displayed identities. If $Q=I$ they give
+$n=t=0$ and $e=1$, contrary to $e\ge2$. Thus strict Hall applies
+to $Q$, giving $1\le q<p$, $n\ge2$ and $e\ge3$.
+Now $k=p+e\ge c+3$.
+\end{proof}
+
+\begin{proposition}\label{prop:balanced}
+For $k=m$, \eqref{eq:numerical} and strict Hall on nonempty
+proper point sets imply a spanning alternating path.
+\end{proposition}
+\begin{proof}
+Suppose otherwise. Put $\delta=2c-k\ge0$. In the alternating
+path closure choose a nonuniversal point of minimum degree $\rho$
+and let $M=k-\rho$. Every nonuniversal row has size at most $M$.
+For every $y$, strict Hall on $I\setminus\{y\}$ gives neighbourhood
+$K$, so every row contains at least two points. Thus $2\le M\le k-c$.
+
+If $\delta\ge2$, the incidence slack
+$f(M)=M^2-(c+1)M+k$ is at least two. Indeed, if all $M$ rows
+missing the chosen point have original size below $M$, we save
+at least $M$. Otherwise a row attaining $M$ misses $\rho$ points
+of degree exactly $\rho$ in the closure. The $\rho$ neighbours
+of the chosen point cannot all be universal by strict Hall on
+those $\rho$ points. Hence another row has size at most $M$,
+saving $c+1-M\ge\delta+1$. But $f(2)=2-\delta\le0$, and
+$f(k-c)=\delta-(\delta-1)(k-c)\le0$ as $k-c\ge2$.
+Convexity proves $\delta\le1$.
+
+Return to the original orbit. With $v=p-q$, $u=t+2$, $j=p-c$
+we have $g=e=v+u$, $a=-\delta$ and $L=c-e=\delta+j$.
+Apply \eqref{eq:cancel}, which uses only the first excess upper
+bound and does not require a lower bound on $E$. This gives
+\begin{equation}\label{eq:balanced}
+ L(ce-p)+ceu\le(2e-u)(e\delta+\delta^2/4)
+ \le(2e-2)(e+1/4)<2e^2\le2ce .
+\end{equation}
+But $p\le2c$, $e\ge3$ and $u\ge2$ make the left side at least
+$2ce$, a contradiction.
+\end{proof}
+
+\section{Conclusions and formal verification}\label{sec:8}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dc}]
+For $c=1,2$ use Proposition~\ref{prop:small} below. For $c\ge3$
+apply Lemma~\ref{lem:hall}. Unless equality already gives a path,
+Propositions~\ref{prop:positive}, \ref{prop:negative}
+and~\ref{prop:balanced} cover the three possible signs of $s$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:induced}]
+A singleton has a spanning path. Otherwise take $c=\kappa(G)$
+and a maximum independent set. Lemma~\ref{lem:reduction} and
+Theorem~\ref{thm:dc} give the result.
+\end{proof}
+
+\begin{corollary}\label{cor:fstar}
+If $G\in\DC$ satisfies (SH) and $m\ge c+2$, it has a $K$-ended
+Hamiltonian path. For $c\ge3$ the size restriction can be dropped.
+\end{corollary}
+\begin{proof}
+Use Proposition~\ref{prop:positive} and Proposition~\ref{prop:small-ends}.
+\end{proof}
+
+For $c=2$ the size restriction has content. Take three points
+and a clique with the three singleton rows and one full row.
+This satisfies (SH), (H), (N) and the numerical conditions.
+Every point would require the full row as a path neighbour in a
+$K$-ended spanning path, exceeding its capacity two.
+
+
+\subsection*{Formalization in Lean 4}
+The source repository is available at\par
+\noindent\url{https://github.com/derek1403/wowii-199-2k2-free}.\par
+The project \texttt{W199} uses Lean 4.33.1 and Mathlib
+at revision\par
+\noindent\texttt{0df444a360eaa60ab8c11dca51a86af692955474}.
+The definitions of largest induced tree order and vertex connectivity
+in \texttt{Defs} follow the formal statement of Conjecture 199
+\cite{FC}. The final statement adds the $2K_2$-free hypothesis and
+allows a singleton. Its hypothesis uses truncated subtraction in
+$\mathbb N$, namely $\operatorname{tree}(G)-2\le\kappa(G)$.
+Its conclusion supplies a walk satisfying \texttt{IsHamiltonian}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.27\linewidth}>{\raggedright\arraybackslash}p{.67\linewidth}@{}}
+\hline
+Result & Modules under \texttt{W199/} and principal declarations\\
+\hline
+Reduction and completion & \texttt{Defs}, \texttt{Basic}, \texttt{Reduction}, \texttt{Completion}, \texttt{Statements} (\texttt{reduction})\\
+Joining theorem & \texttt{Join/Finish}, \texttt{Attach}, \texttt{Engine}, \texttt{Grow2}, \texttt{Grow}, \texttt{Main} in the join directory (\texttt{joinOn}, \texttt{join})\\
+Split endpoints & \texttt{Split/BaseSeg}, \texttt{BaseGreedy}, \texttt{BaseBeta}, \texttt{BaseRange}, the forest and arithmetic modules, \texttt{Split/Bridge} and \texttt{Statements} (\texttt{split\_endpoint})\\
+Finite check & \texttt{Split/Numeric}, \texttt{Split/Finite} (\texttt{tuple\_small'})\\
+Surplus and small cases & \texttt{Main}, \texttt{Trace/Equality}, \texttt{Trace/EqCycle}, \texttt{Split/Neg}, \texttt{Split/Bal}, \texttt{Trace/Small} and \texttt{Trace} (\texttt{classD\_traceable})\\
+Main result & \texttt{Final} (\texttt{induced\_tree}) and \texttt{Audit}\\
+\hline
+\end{tabular}
+\end{center}
+
+The table lists principal modules. The repository README lists
+all modules, including the auxiliary files in \texttt{Join/} and
+the \texttt{Trace/Small*.lean} series.
+
+For $c\ge3$, \texttt{positive\_surplus} proves the $K$-ended conclusion
+under strict Hall. For $c=1,2$, \texttt{small\_case} proves traceability.
+Proposition~\ref{prop:small-ends} and the $c=1,2$ part of
+Corollary~\ref{cor:fstar} have not been formalized.
+
+The relative statement for arbitrary path covers is \texttt{joinOn}.
+The wrapper \texttt{join} takes an alternating cover on the entire
+vertex type. The finite argument uses four kernel reductions
+(\texttt{decide +kernel}) for $3$--$15$, $16$--$23$, $24$--$27$
+and $28$--$31$. The separate Python enumeration is unnecessary for
+the Lean proof.
+
+\begingroup\raggedright
+In the \texttt{lean/} directory, run \texttt{lake exe cache get},
+then \texttt{lake build} and \texttt{lake env lean W199/Audit.lean}.
+All 15 axiom checks report only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
+The proof sources use no admitted proofs, custom axioms or
+\texttt{native\_decide}.\par\endgroup
+
+\appendix
+\section{Small parameters}\label{sec:A}
+
+\begin{lemma}\label{lem:core}
+In a graph satisfying (H) and (N), disjoint $K$-ended paths
+covering $I$ suffice for a $K$-ended Hamiltonian path when $K$
+is nonempty. If $x\in I$ sees all of $K$ and the paths instead
+cover $I\setminus\{x\}$ and avoid $x$, they suffice for traceability.
+In the latter case we obtain both ends in $K$ if $k\ge m+1$.
+\end{lemma}
+\begin{proof}
+Include all unused rows as singletons. In the first case apply
+Theorem~\ref{thm:join}. In the second case, if there are at least two paths,
+join two through $x$ and apply the theorem on the original sets.
+If there are no paths, $x$ alone spans. Suppose just one path remains.
+If it contains an edge inside $K$, cut at that edge and rejoin
+the two pieces through $x$. Otherwise it alternates, so it has
+$m-1$ points and $k=m$ rows. In this case append $x$.
+\end{proof}
+
+Here is one useful construction. Let $X\subseteq I$ have size $t$
+and suppose that for every $y\in I\setminus X$ we can choose two
+rows containing $X\cup\{y\}$, all chosen rows distinct.
+Make each pair and its point into a three-vertex path. If
+$m-t\ge t+1$, join $t+1$ of these paths in sequence through
+the points of $X$ and apply Lemma~\ref{lem:core}.
+
+\begin{proposition}\label{prop:small}
+Every graph in $\DC$ with $c=1$ or $2$ is traceable.
+\end{proposition}
+\begin{proposition}\label{prop:small-ends}
+For $c=1,2$, under (SH) and $m\ge c+2$, every graph in $\DC$
+has a $K$-ended Hamiltonian path.
+\end{proposition}
+
+\begin{proof}[Proof of Propositions~\ref{prop:small} and~\ref{prop:small-ends}]
+All singleton rows form a clique. For equal singletons use (H)
+on pairs, and for unequal ones use (N). In the sequences below
+capital letters stand for indexing vertices, and subscripts
+distinguish copies of one row. Whenever we cover the points by
+$K$-ended paths we leave unused rows to Lemma~\ref{lem:core}.
+
+\paragraph{At most two points.}
+For $m=1$ append the singleton clique to the point.
+For $m=2$, write $I=\{a,b\}$. Without a full row start at $a$,
+traverse the singleton clique from an $a$-row to a $b$-row and
+end at $b$. Otherwise fix a full row $U$. If distinct other rows
+$A,B$ see $a,b$ respectively, use $A\,a\,U\,b\,B$. Failing that,
+start with $a\,U\,b$, interchanging the points if necessary.
+Any remaining rows are a single row seeing $b$ or a clique of
+$b$-singletons, which can be appended. This settles $c=1$:
+distance at most one forces every singleton to lie in every pair
+and all rows of the same size to agree, so their union has size
+at most two.
+
+\paragraph{No triples for $c=2$.}
+Now $m\ge3$. With only singleton rows use two per point, possible
+by minimum degree. Otherwise the pairs intersect one another and
+every singleton belongs to every pair. Either all pairs have a
+common point $x$, or the pairs are the three edges of a triangle:
+given $ab,ac$, a pair missing $a$ must be $bc$, and no further
+type meets all three. In the common-point case apply the construction
+with $X=\{x\}$, since every other point belongs to at least two
+copies of its pair. For a triangle use
+$a\,A\,b\,B\,c\,C$ with rows $ab,bc,ca$ respectively.
+If there is an extra row, relabel so it sees $a$ and prefix it.
+With no extra row this sequence already spans.
+
+\paragraph{Three points with full rows.}
+If there are two full rows $U,V$, use
+$A\,a\,U\,b\,V\,c\,C$ whenever distinct remaining rows can see
+distinct points $a,c$. Otherwise use $a\,U\,b\,V\,c$ and append
+the remaining single row or singleton clique, choosing $c$ accordingly.
+Suppose there is just one full row $U$. A triangle works as before.
+If there are exactly two pair types $ab,bc$, all rows see $b$.
+Use $A\,a\,U\,c\,C$ off $b$, where $A,C$ are these pairs, and
+apply Lemma~\ref{lem:core}. A single pair type is impossible,
+since the third point needs a second neighbour and its singleton
+would be at distance three from that pair. With no pairs, take
+singletons $A,B,C$ of $a,b,c$. Use $A\,a\,U\,b\,B\,C\,c$
+if these are all the rows. For an extra singleton $E$ of $a$
+after relabelling, use $A\,a\,E$ and $B\,b\,U\,c\,C$.
+
+\paragraph{Triples and at least four points.}
+Each smaller row lies in every triple by the distance bound.
+Thus the triples cover $I$, and any two distinct types meet in
+two points. Starting with $aby,abz$, any triple missing one of
+$a,b$ must be $ayz$ or $byz$. If one occurs, all triples lie on
+these four points. Otherwise all contain $ab$.
+
+In the common-pair case use the construction with $X=\{a,b\}$
+if there are at least three other points. With just $y,z$ take
+two copies $U_1,U_2$ of $aby$ and two $V_1,V_2$ of $abz$.
+Use $a\,U_1\,y\,U_2\,b\,V_1\,z\,V_2$. Any extra row sees $a$
+or $b$, so interchange these names if necessary and prefix it.
+Without an extra row $k=m$, excluding (SH).
+
+For three types name them $A=xyw,B=xyz,C=xzw$. All smaller
+rows are $\{x\}$. With one of each use
+$w\,A\,y\,B\,z\,C\,x$ and append the singleton clique.
+The three points other than $x$ violate (SH). With a repeated
+type, say $A$, use $A_1\,y\,B\,z\,C\,w\,A_2$ off the universal
+point $x$ and apply Lemma~\ref{lem:core}.
+Finally for four types let $A,B,C,D$ omit $a,b,c,d$ respectively.
+With one of each use $d\,A\,b\,C\,a\,B\,c\,D$ and note $k=m$.
+With a repeated type use $A_1\,c\,B\,d\,C\,a\,D\,b\,A_2$.
+This exhausts the cases.
+\end{proof}
+
+\section{Finite verification}\label{sec:B}
+
+\begin{algorithm}\label{alg:scan}
+The script runs the generator for each integer $3\le c\le31$.
+For every output it checks $p=c$ and $u=0$.
+\end{algorithm}
+Here \texttt{//} denotes floor division, and the upper limit of a
+Python range is excluded. The lower bound on $s$ for $a\ge0$
+uses $(k-2s)(k-c)\le k(c-1)$. The three entries of the minimum
+bound $E$ from above. We retain the second entry only for this
+finite check. Testing the weaker necessary conditions suffices,
+since we seek to exclude all tuples outside the equality case.
+{\footnotesize
+\begin{verbatim}
+"""Section 6 certificate. Lemma 6.2 excludes the equality case."""
+import sys
+
+
+def scan(c):
+    for k in range(c + 4, c*c + 1):
+        a = k - 2*c
+        lo = max(1, -a, (a + 1)//2)
+        if a >= 0:
+            lo = max(lo, (k - k*(c-1)//(k-c) + 1)//2)
+        for s in range(lo, (k-c)//2 + 1):
+            m, D = k-s, k-2*s
+            if m < c+3:
+                continue
+            for p in range(c, D+1):
+                j, e = p-c, k-p
+                g, L = e-s, max(0, c-e)
+                if g == 1:
+                    continue
+                if a >= 0 and (e < c or 4*e*j > a*a):
+                    continue
+                for q in range(max(1, 2*p-m), p):
+                    v = p-q
+                    u = g-v
+                    if (c+1)*D < c*p + (c-2)*v:
+                        continue
+                    if c*p*g > p*k + 2*c*e*v:
+                        continue
+                    F = min(p-c*g + e*(2*v+u),
+                            (c+1)*D + 2*v + 2*s*u - c*m,
+                            (2*v+u)*j)
+                    if F < 0 or (2*v+u)*(4*e*j-a*a) + 4*c*e*u > 4*L*F:
+                        continue
+                    yield k, m, p, q, v, u
+
+
+if __name__ == "__main__":
+    last = int(sys.argv[1]) if len(sys.argv) > 1 else 31
+    if last < 31:
+        raise SystemExit("The proof requires all c from 3 through 31")
+    total = exceptional = 0
+    for c in range(3, last+1):
+        for k, m, p, q, v, u in scan(c):
+            total += 1
+            if p == c and u == 0:
+                exceptional += 1
+            else:
+                raise SystemExit(
+                    f"Survivor: {c=} {k=} {m=} {p=} {q=} {v=} {u=}")
+    print(f"3 <= c <= {last}: {total} before the exceptional case, "
+          f"{exceptional} excluded by Lemma 6.2 (Section 6), 0 survivors")
+\end{verbatim}
+}
+The enumeration returns 272 tuples, all eliminated by
+Lemma~\ref{lem:hadamard}. The count is a reproducibility check.
+Only the implication in Computational Fact~\ref{fact:finite}
+is needed.
+
+\paragraph{Use of AI tools.}
+Claude and OpenAI Codex assisted with the mathematical arguments,
+Lean development, computational checks and drafting.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{WOW} E. DeLaVi\~na,
+\href{https://www.uhd.edu/academics/sciences/mathematics-statistics/wowii/index.html}{\emph{Written on the Wall II}},
+Conjectures of Graffiti.pc, University of Houston--Downtown,
+Conjecture 199.
+\bibitem{T} D. Torcivia,
+\href{https://github.com/davidtorcivia/conjecture-199}{\emph{Induced trees, connectivity and Hamiltonian paths: progress on Graffiti Conjecture 199}},
+preprint, repository files \texttt{paper/sec\_split.tex} and
+\texttt{paper/app\_split.tex}.
+\bibitem{Y} P.-C. Ye,
+\emph{Induced trees and Hamiltonian paths in split graphs: A proof
+of Conjecture 199 for all split graphs}, manuscript.
+\bibitem{FC} Google DeepMind, \emph{Formal Conjectures},
+\href{https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean}{Written on the Wall II, Graph Conjecture 199}, Lean source.
+\end{thebibliography}
+\end{document}
